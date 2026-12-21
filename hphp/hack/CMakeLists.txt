@@ -299,7 +299,7 @@ add_custom_command(
       --header "${HHBC_AST_HEADER}" --namespaces "HPHP,hackc,hhbc"
       --includes "${FFI_HEADER},${NAMING_SPECIAL_NAMES_HEADER},${TYPE_CONSTRAINT_HEADER},${ATTR_HEADER},${FCALL_HEADER},${HHBC_HEADER},${ITER_ARGS_FLAGS_HEADER}"
       ${HHBC_AST_SRCS}
-  DEPENDS opam_setup "${RUST_OPCODES}"
+  DEPENDS opam_setup ${HHBC_AST_SRCS} ${FFI_SRCS} ${NAMING_SPECIAL_NAMES_SRCS}
   COMMENT "Generating hhbc-unit.h"
 )
 
