@@ -340,8 +340,9 @@ string(JOIN " -I" FOLLY_INCLUDE_DIRS_STR ${FOLLY_INCLUDE_DIRECTORIES})
 string(JOIN " -I" FMT_INCLUDE_DIRS_STR ${FMT_INCLUDE_DIRECTORIES})
 set(FFI_CXXFLAGS "${CMAKE_CXX_FLAGS} -I${FOLLY_INCLUDE_DIRS_STR} -I${FMT_INCLUDE_DIRS_STR}")
 
-add_custom_command(
-  OUTPUT ${HHVM_RUST_FFI_STATICLIB} ${FFI_CXXBRIDGE_SRCS}
+# Cargo tracks the transitive Rust sources, including changes to path dependencies.
+add_custom_target(hack_rust_ffi_rust_build
+  BYPRODUCTS ${HHVM_RUST_FFI_STATICLIB} ${FFI_CXXBRIDGE_SRCS}
   COMMAND
     ${CMAKE_COMMAND} -E make_directory "${RUST_FFI_CARGO_TARGET_DIR}"
   COMMAND
@@ -357,12 +358,11 @@ add_custom_command(
       ${HHVM_RUST_FFI_PROFILE_ARGS}
   WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
   DEPENDS
-    hackc_options
     "${OPCODE_DATA}"
     "${HHVM_RUST_FFI_CARGO_TOML}"
     "${HHVM_RUST_FFI_LIB_RS}"
 )
-add_custom_target(hack_rust_ffi_rust_build DEPENDS ${HHVM_RUST_FFI_STATICLIB})
+add_dependencies(hack_rust_ffi_rust_build hackc_options)
 if (NOT SKIP_OPAM)
   add_dependencies(hack_rust_ffi_rust_build opam_setup)
 endif()
