@@ -385,8 +385,10 @@ struct SimpleParser {
                        TypedValue* buf, Variant& out,
                        JSONContainerType container_type, bool is_tsimplejson) {
     assertx(inp[length] == 0);  // Parser relies on sentinel to avoid checks.
-    FOLLY_UNINITIALIZED SimpleParser parser(
-      buf, container_type, is_tsimplejson);
+#ifdef FOLLY_UNINITIALIZED
+    FOLLY_UNINITIALIZED
+#endif
+    SimpleParser parser(buf, container_type, is_tsimplejson);
     ParseResult result = parser.parseValue(inp);
     const char* p = result.p;
     if (!result.ok || (p = skipSpace(p), p != inp + length)) {
